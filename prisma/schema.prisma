@@ -1,0 +1,67 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+enum SwipeDirection {
+  LIKE
+  PASS
+}
+
+model Profile {
+  id            String   @id
+  name          String
+  age           Int
+  photoUrl      String
+  bio           String
+  city          String
+  college       String?
+  interestsJson String   @default("[]")
+  isDemoUser    Boolean  @default(false)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  swipesGiven    Swipe[] @relation("SwipeFrom")
+  swipesReceived Swipe[] @relation("SwipeTo")
+  matchesAsA     Match[] @relation("MatchA")
+  matchesAsB     Match[] @relation("MatchB")
+
+  @@index([isDemoUser])
+}
+
+model Swipe {
+  id        String         @id @default(cuid())
+  fromId    String
+  toId      String
+  direction SwipeDirection
+  createdAt DateTime       @default(now())
+  updatedAt DateTime       @updatedAt
+
+  from Profile @relation("SwipeFrom", fields: [fromId], references: [id], onDelete: Cascade)
+  to   Profile @relation("SwipeTo", fields: [toId], references: [id], onDelete: Cascade)
+
+  // One swipe per (from, to) pair, enforced by the database.
+  @@unique([fromId, toId])
+  // Serves "who already liked me?" for match detection.
+  @@index([toId, direction])
+}
+
+// Pair is stored in a fixed order (userAId < userBId) so (A,B) and (B,A)
+// can never both exist. The match service will enforce the ordering.
+model Match {
+  id        String   @id @default(cuid())
+  userAId   String
+  userBId   String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  userA Profile @relation("MatchA", fields: [userAId], references: [id], onDelete: Cascade)
+  userB Profile @relation("MatchB", fields: [userBId], references: [id], onDelete: Cascade)
+
+  @@unique([userAId, userBId])
+  @@index([userBId])
+}
