@@ -8,49 +8,49 @@
 !.yarn/releases
 !.yarn/versions
 
-# testing
-/coverage
-
-# next.js
+# build output
 /.next/
 /out/
-
-# production
 /build
+*.tsbuildinfo
+next-env.d.ts
 
-# misc
-.DS_Store
-Thumbs.db
-*.pem
-
-# debug
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-.pnpm-debug.log*
+# testing and reports
+/coverage
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
 
 # env files (keep the template)
 .env
 .env.*
 !.env.example
 
-# vercel
-.vercel
-
-# typescript
-*.tsbuildinfo
-next-env.d.ts
-
-# prisma / sqlite
-/src/generated/prisma
+# local databases
 prisma/*.db
 prisma/*.db-journal
 *.db
 *.db-journal
 *.db-shm
 *.db-wal
-# AI agent tooling
-.agents/
-.claude/
-.windsurf/
-skills-lock.json
+test.db*
+
+# generated Prisma client
+/src/generated/prisma
+
+# editor and OS artifacts
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.pem
+
+# debug logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# vercel
+.vercel
